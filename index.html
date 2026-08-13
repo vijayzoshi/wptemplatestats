@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>WA Reports Dashboard</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,Arial,sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    padding:30px;
+    color:#222;
+}
+
+.container{
+    max-width:1500px;
+    margin:auto;
+}
+
+.header{
+    margin-bottom:20px;
+}
+
+.header h1{
+    font-size:28px;
+    color:#000;
+}
+
+.header p{
+    margin-top:5px;
+    color:#666;
+    font-size:14px;
+}
+
+
+/* =========================
+   FILTERS
+========================= */
+
+.filters{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    display:grid;
+    grid-template-columns:220px 220px 150px;
+    gap:15px;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+    margin-bottom:20px;
+}
+
+.filter-group{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.filter-group label{
+    font-size:13px;
+    font-weight:600;
+    color:#000;
+}
+
+input{
+    width:100%;
+    padding:11px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    background:white;
+    font-size:14px;
+    color:#000;
+}
+
+button{
+    background:#0d6efd;
+    color:white;
+    border:none;
+    padding:11px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+    align-self:end;
+    height:42px;
+}
+
+button:hover{
+    background:#0b5ed7;
+}
+
+button:disabled{
+    background:#9bbcf0;
+    cursor:not-allowed;
+}
+
+
+/* =========================
+   PROGRESS
+========================= */
+
+.progress-container{
+    display:none;
+    background:white;
+    padding:15px 20px;
+    border-radius:10px;
+    margin-bottom:20px;
+    box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+
+.progress-info{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:7px;
+    font-size:13px;
+    color:#000;
+}
+
+.progress-bar{
+    height:7px;
+    background:#e9ecef;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.progress-fill{
+    width:0%;
+    height:100%;
+    background:#0d6efd;
+    transition:width .3s ease;
+}
+
+
+/* =========================
+   MAIN TABLE
+========================= */
+
+.table-container{
+    background:white;
+    border-radius:12px;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+    overflow:hidden;
+}
+
+.table-header{
+    padding:18px 20px;
+    border-bottom:1px solid #eee;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.table-header h2{
+    font-size:18px;
+    color:#000;
+}
+
+.table-header span{
+    font-size:13px;
+    color:#555;
+}
+
+.table-wrapper{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white;
+}
+
+
+/* =========================
+   TABLE HEADER
+========================= */
+
+thead{
+    background:#f5f6f8;
+}
+
+th{
+    padding:13px 12px;
+    text-align:left;
+    font-size:13px;
+    color:#000 !important;
+    font-weight:700;
+    border-bottom:1px solid #ddd;
+    white-space:nowrap;
+}
+
+
+/* =========================
+   TABLE CELLS
+========================= */
+
+td{
+    padding:12px;
+    font-size:13px;
+    color:#000 !important;
+    border-bottom:1px solid #eee;
+    white-space:nowrap;
+}
+
+tbody tr:hover{
+    background:#fafafa;
+}
+
+.number{
+    text-align:right;
+    color:#000 !important;
+}
+
+.percentage{
+    text-align:right;
+    font-weight:600;
+    color:#000 !important;
+}
+
+.template-name{
+    font-weight:600;
+    color:#000 !important;
+}
+
+
+/* =========================
+   TOTAL ROW
+========================= */
+
+.total-row{
+    background:#eef4ff !important;
+}
+
+.total-row td{
+    color:#000 !important;
+    font-weight:700;
+    border-top:2px solid #0d6efd;
+}
+
+
+/* =========================
+   INACTIVE TEMPLATES
+========================= */
+
+.inactive-container{
+    margin-top:20px;
+    background:white;
+    border-radius:12px;
+    padding:20px;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);
+}
+
+.inactive-title{
+    font-size:16px;
+    font-weight:700;
+    color:#000;
+    margin-bottom:15px;
+}
+
+.inactive-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+}
+
+.inactive-item{
+    background:#f1f3f5;
+    border:1px solid #ddd;
+    border-radius:6px;
+    padding:8px 12px;
+    font-size:13px;
+    color:#000;
+}
+
+
+/* =========================
+   EMPTY
+========================= */
+
+.empty{
+    text-align:center;
+    padding:50px;
+    color:#000 !important;
+}
+
+
+/* =========================
+   GOOGLE SHEETS COPY
+========================= */
+
+#statsTable{
+    user-select:text;
+}
+
+#statsTable td,
+#statsTable th{
+    user-select:text;
+    color:#000000 !important;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:900px){
+
+    .filters{
+        grid-template-columns:1fr;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>
+            WhatsApp Reports Dashboard
+        </h1>
+
+        <p>
+            Template-wise WhatsApp communication statistics
+        </p>
+
+    </div>
+
+
+    <!-- FILTERS -->
+
+    <div class="filters">
+
+        <div class="filter-group">
+
+            <label>
+                Start Date
+            </label>
+
+            <input
+                type="date"
+                id="startDate"
+            >
+
+        </div>
+
+
+        <div class="filter-group">
+
+            <label>
+                End Date
+            </label>
+
+            <input
+                type="date"
+                id="endDate"
+            >
+
+        </div>
+
+
+        <button
+            id="fetchButton"
+            onclick="fetchAllReports()"
+        >
+            Fetch Stats
+        </button>
+
+    </div>
+
+
+    <!-- PROGRESS -->
+
+    <div
+        class="progress-container"
+        id="progressContainer"
+    >
+
+        <div class="progress-info">
+
+            <span id="progressText">
+                Loading...
+            </span>
+
+            <span id="progressPercent">
+                0%
+            </span>
+
+        </div>
+
+        <div class="progress-bar">
+
+            <div
+                class="progress-fill"
+                id="progressFill"
+            ></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACTIVE TEMPLATE TABLE -->
+
+    <div class="table-container">
+
+        <div class="table-header">
+
+            <h2>
+                Template-wise Stats
+            </h2>
+
+            <span>
+                Sent &lt; 30 = Inactive
+            </span>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table id="statsTable">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Date</th>
+
+                        <th>Template</th>
+
+                        <!-- NUMBERS -->
+
+                        <th>Sent</th>
+
+                        <th>Delivered</th>
+
+                        <th>Read</th>
+
+                        <th>Clicked</th>
+
+                        <!-- PERCENTAGES -->
+
+                        <th>Delivered %</th>
+
+                        <th>Read %</th>
+
+                        <th>CTR %</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody id="statsBody">
+
+                    <tr>
+
+                        <td
+                            colspan="9"
+                            class="empty"
+                        >
+                            Select date range and click
+                            "Fetch Stats"
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- INACTIVE TEMPLATES -->
+
+    <div
+        class="inactive-container"
+        id="inactiveContainer"
+        style="display:none;"
+    >
+
+        <div class="inactive-title">
+            Inactive Templates
+        </div>
+
+        <div
+            class="inactive-list"
+            id="inactiveList"
+        ></div>
+
+    </div>
+
+
+</div>
+
+
+<script>
+
+
+/* =========================================
+   API
+========================================= */
+
+const API_BASE_URL =
+'http://192.168.131.192/communication/api/v1/reports';
+
+
+
+/* =========================================
+   TEMPLATES
+========================================= */
+
+const templates = [
+
+    {
+        vertical:'LEADS',
+        category:'USER',
+        template:'TEST_NONPAID_TARGET'
+    },
+
+    {
+        vertical:'LEADS',
+        category:'USER',
+        template:'NONPAID_TARGET_HINGLISH_DELHI_AGENT'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'WP_LEADS_TAMIL'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'WP_LEADS_TELUGU'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'WP_LEADS_KOLKATA'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'WP_LEADS_CHANDIGARH'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'WP_LEADS_JAIPUR'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'WP_LEADS_PUNE'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'WP_ADDRESS_HINGLISH_DELHI'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'WP_ADDRESSINCOMP_DELHI'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'WP_ADDRESS_TAMIL'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'WP_HEATMAP_RED_DELHI'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'WP_HEATMAP_BLUE_DELHI'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'WP_HEATMAP_RED_KANNADA'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'HEATMAP_BLUE_KANNADA'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'HEATMAP_RED_TAMIL'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'HEATMAP_BLUE_TAMIL'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'HEATMAP_RED_TELUGU'
+    },
+
+    {
+        vertical:'HOTLEAD',
+        category:'APPOINTMENT',
+        template:'HEATMAP_BLUE_TELUGU'
+    }
+
+];
+
+
+
+/* =========================================
+   DATE CONVERSION
+========================================= */
+
+function convertToUTC(dateString){
+
+    const localDate =
+        new Date(dateString);
+
+    return new Date(
+
+        Date.UTC(
+
+            localDate.getFullYear(),
+
+            localDate.getMonth(),
+
+            localDate.getDate() - 1,
+
+            18,
+            30,
+            0
+
+        )
+
+    ).toISOString();
+
+}
+
+
+
+/* =========================================
+   DELAY
+========================================= */
+
+function sleep(ms){
+
+    return new Promise(
+        resolve => setTimeout(resolve,ms)
+    );
+
+}
+
+
+
+/* =========================================
+   NUMBER FORMAT
+========================================= */
+
+function formatNumber(value){
+
+    return Number(
+        value || 0
+    ).toLocaleString('en-IN');
+
+}
+
+
+
+/* =========================================
+   PERCENTAGE
+========================================= */
+
+function percentage(
+    numerator,
+    denominator
+){
+
+    if(
+        !denominator ||
+        denominator === 0
+    ){
+
+        return '0.00%';
+
+    }
+
+    return (
+
+        (numerator / denominator) *
+        100
+
+    ).toFixed(2) + '%';
+
+}
+
+
+
+/* =========================================
+   FETCH TEMPLATE
+========================================= */
+
+async function fetchTemplateStats(
+    item,
+    startDate,
+    endDate
+){
+
+    const url =
+
+        `${API_BASE_URL}` +
+
+        `?type=wa` +
+
+        `&vertical=${encodeURIComponent(
+            item.vertical
+        )}` +
+
+        `&category=${encodeURIComponent(
+            item.category
+        )}` +
+
+        `&template=${encodeURIComponent(
+            item.template
+        )}`;
+
+
+    const response =
+        await fetch(
+
+            url,
+
+            {
+                method:'POST',
+
+                headers:{
+                    'Content-Type':
+                        'application/json'
+                },
+
+                body:JSON.stringify({
+
+                    startDate:
+                        convertToUTC(
+                            startDate
+                        ),
+
+                    endDate:
+                        convertToUTC(
+                            endDate
+                        )
+
+                })
+
+            }
+
+        );
+
+
+    if(!response.ok){
+
+        throw new Error(
+            `HTTP ${response.status}`
+        );
+
+    }
+
+
+    const result =
+        await response.json();
+
+
+    return result.data || {};
+
+}
+
+
+
+/* =========================================
+   CREATE ROW
+========================================= */
+
+function createRow(
+    template,
+    date,
+    sent,
+    delivered,
+    read,
+    clicked
+){
+
+    return `
+
+        <tr>
+
+            <td>
+                ${date}
+            </td>
+
+            <td class="template-name">
+                ${template}
+            </td>
+
+            <!-- NUMBERS -->
+
+            <td class="number">
+                ${formatNumber(sent)}
+            </td>
+
+            <td class="number">
+                ${formatNumber(delivered)}
+            </td>
+
+            <td class="number">
+                ${formatNumber(read)}
+            </td>
+
+            <td class="number">
+                ${formatNumber(clicked)}
+            </td>
+
+            <!-- PERCENTAGES -->
+
+            <td class="percentage">
+                ${percentage(
+                    delivered,
+                    sent
+                )}
+            </td>
+
+            <td class="percentage">
+                ${percentage(
+                    read,
+                    delivered
+                )}
+            </td>
+
+            <td class="percentage">
+                ${percentage(
+                    clicked,
+                    delivered
+                )}
+            </td>
+
+        </tr>
+
+    `;
+
+}
+
+
+
+/* =========================================
+   FETCH ALL REPORTS
+========================================= */
+
+async function fetchAllReports(){
+
+    const startDate =
+        document.getElementById(
+            'startDate'
+        ).value;
+
+
+    const endDate =
+        document.getElementById(
+            'endDate'
+        ).value;
+
+
+    if(
+        !startDate ||
+        !endDate
+    ){
+
+        alert(
+            'Please select Start Date and End Date'
+        );
+
+        return;
+
+    }
+
+
+    if(
+        new Date(startDate) >
+        new Date(endDate)
+    ){
+
+        alert(
+            'Start Date cannot be after End Date'
+        );
+
+        return;
+
+    }
+
+
+    const button =
+        document.getElementById(
+            'fetchButton'
+        );
+
+
+    const progressContainer =
+        document.getElementById(
+            'progressContainer'
+        );
+
+
+    const progressFill =
+        document.getElementById(
+            'progressFill'
+        );
+
+
+    const progressText =
+        document.getElementById(
+            'progressText'
+        );
+
+
+    const progressPercent =
+        document.getElementById(
+            'progressPercent'
+        );
+
+
+    const tbody =
+        document.getElementById(
+            'statsBody'
+        );
+
+
+    const inactiveContainer =
+        document.getElementById(
+            'inactiveContainer'
+        );
+
+
+    const inactiveList =
+        document.getElementById(
+            'inactiveList'
+        );
+
+
+    button.disabled = true;
+
+    button.innerText =
+        'Loading...';
+
+
+    progressContainer.style.display =
+        'block';
+
+
+    tbody.innerHTML = '';
+
+    inactiveList.innerHTML = '';
+
+    inactiveContainer.style.display =
+        'none';
+
+
+    /* =====================================
+       TOTALS
+    ===================================== */
+
+    let totalSent = 0;
+
+    let totalDelivered = 0;
+
+    let totalRead = 0;
+
+    let totalClicked = 0;
+
+
+    let activeCount = 0;
+
+    let inactiveCount = 0;
+
+
+    const dateDisplay =
+        startDate === endDate
+            ? startDate
+            : `${startDate} to ${endDate}`;
+
+
+    /* =====================================
+       API CALLS
+    ===================================== */
+
+    for(
+        let i = 0;
+        i < templates.length;
+        i++
+    ){
+
+        const item =
+            templates[i];
+
+
+        const progress =
+            Math.round(
+
+                (i /
+                    templates.length) *
+                    100
+
+            );
+
+
+        progressFill.style.width =
+            progress + '%';
+
+
+        progressPercent.innerText =
+            progress + '%';
+
+
+        progressText.innerText =
+
+            `Loading ${i + 1} of ${
+                templates.length
+            } : ${item.template}`;
+
+
+        try{
+
+            const data =
+                await fetchTemplateStats(
+
+                    item,
+
+                    startDate,
+
+                    endDate
+
+                );
+
+
+            const sent =
+                Number(
+                    data.send || 0
+                );
+
+
+            const delivered =
+                Number(
+                    data.delivered || 0
+                );
+
+
+            const read =
+                Number(
+                    data.read || 0
+                );
+
+
+            const clicked =
+                Number(
+                    data.clicked || 0
+                );
+
+
+            /* =============================
+               INACTIVE
+            ============================= */
+
+            if(sent < 30){
+
+                inactiveCount++;
+
+
+                inactiveList.innerHTML += `
+
+                    <div class="inactive-item">
+                        ${item.template}
+                    </div>
+
+                `;
+
+            }
+
+
+            /* =============================
+               ACTIVE
+            ============================= */
+
+            else{
+
+                activeCount++;
+
+
+                /* ADD TO TOTALS */
+
+                totalSent += sent;
+
+                totalDelivered += delivered;
+
+                totalRead += read;
+
+                totalClicked += clicked;
+
+
+                /* ADD TEMPLATE ROW */
+
+                tbody.innerHTML +=
+
+                    createRow(
+
+                        item.template,
+
+                        dateDisplay,
+
+                        sent,
+
+                        delivered,
+
+                        read,
+
+                        clicked
+
+                    );
+
+            }
+
+        }
+        catch(error){
+
+            console.error(
+                'API Error:',
+                item.template,
+                error
+            );
+
+        }
+
+
+        /* =============================
+           500 MS GAP
+        ============================= */
+
+        if(
+            i <
+            templates.length - 1
+        ){
+
+            await sleep(500);
+
+        }
+
+    }
+
+
+    /* =====================================
+       ALL TEMPLATES TOTAL ROW
+    ===================================== */
+
+    if(activeCount > 0){
+
+        tbody.innerHTML += `
+
+            <tr class="total-row">
+
+                <td>
+                    ${dateDisplay}
+                </td>
+
+                <td>
+                    ALL TEMPLATES
+                </td>
+
+                <td class="number">
+                    ${formatNumber(
+                        totalSent
+                    )}
+                </td>
+
+                <td class="number">
+                    ${formatNumber(
+                        totalDelivered
+                    )}
+                </td>
+
+                <td class="number">
+                    ${formatNumber(
+                        totalRead
+                    )}
+                </td>
+
+                <td class="number">
+                    ${formatNumber(
+                        totalClicked
+                    )}
+                </td>
+
+                <td class="percentage">
+                    ${percentage(
+                        totalDelivered,
+                        totalSent
+                    )}
+                </td>
+
+                <td class="percentage">
+                    ${percentage(
+                        totalRead,
+                        totalDelivered
+                    )}
+                </td>
+
+                <td class="percentage">
+                    ${percentage(
+                        totalClicked,
+                        totalDelivered
+                    )}
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+    else{
+
+        tbody.innerHTML = `
+
+            <tr>
+
+                <td
+                    colspan="9"
+                    class="empty"
+                >
+                    No active templates found.
+                </td>
+
+            </tr>
+
+        `;
+
+    }
+
+
+    /* =====================================
+       INACTIVE SECTION
+    ===================================== */
+
+    if(inactiveCount > 0){
+
+        inactiveContainer.style.display =
+            'block';
+
+    }
+
+
+    /* =====================================
+       COMPLETE
+    ===================================== */
+
+    progressFill.style.width =
+        '100%';
+
+    progressPercent.innerText =
+        '100%';
+
+
+    progressText.innerText =
+
+        `Completed · ${
+            activeCount
+        } active · ${
+            inactiveCount
+        } inactive`;
+
+
+    button.disabled = false;
+
+    button.innerText =
+        'Fetch Stats';
+
+}
+
+
+
+/* =========================================
+   DEFAULT DATE
+========================================= */
+
+const today =
+    new Date();
+
+
+const yyyy =
+    today.getFullYear();
+
+
+const mm =
+    String(
+        today.getMonth() + 1
+    ).padStart(2,'0');
+
+
+const dd =
+    String(
+        today.getDate()
+    ).padStart(2,'0');
+
+
+const todayString =
+    `${yyyy}-${mm}-${dd}`;
+
+
+document.getElementById(
+    'startDate'
+).value =
+    todayString;
+
+
+document.getElementById(
+    'endDate'
+).value =
+    todayString;
+
+
+</script>
+
+</body>
+
+</html>
